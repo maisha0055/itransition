@@ -1,0 +1,6 @@
+.DS_Store
+.local/
+Library/
+bin/
+obj/
+task2/
