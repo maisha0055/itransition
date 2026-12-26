@@ -1,0 +1,115 @@
+body {
+  background: radial-gradient(circle at top, #1b2438 0%, #0d111a 60%, #090b10 100%);
+  min-height: 100vh;
+  color: #e6edf7;
+}
+
+.game-container {
+  max-width: 880px;
+}
+
+.text-gradient {
+  background: linear-gradient(90deg, #60a5fa, #a78bfa, #34d399);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.game-card {
+  background: rgba(23, 30, 46, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 1rem;
+  backdrop-filter: blur(8px);
+}
+
+.crypto-box {
+  background: #0b101b;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.85rem;
+  word-break: break-all;
+  color: #93c5fd;
+}
+
+.move-card-btn {
+  width: 100%;
+  background: linear-gradient(145deg, rgba(35, 45, 68, 0.9), rgba(20, 26, 40, 0.95));
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 0.9rem;
+  padding: 1.1rem 0.9rem;
+  color: #f8fafc;
+  font-weight: 600;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.move-card-btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: #60a5fa;
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.22);
+}
+
+.move-card-btn.selected-move {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45);
+}
+
+.move-card-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.picked-card {
+  background: rgba(11, 16, 27, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 0.75rem;
+  padding: 0.85rem;
+}
+
+.outcome-banner {
+  display: inline-block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 0.45rem 1.75rem;
+  border-radius: 999px;
+}
+
+.outcome-win {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.5);
+}
+
+.outcome-lose {
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.5);
+}
+
+.outcome-draw {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+}
+
+.settings-move-item {
+  background: #131a29;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 0.65rem !important;
+  cursor: grab;
+}
+
+.settings-move-item.dragging {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.settings-move-item.drag-over {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.35);
+}
+
+.drag-handle {
+  cursor: grab;
+  color: #94a3b8;
+}

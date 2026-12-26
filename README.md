@@ -96,3 +96,35 @@ curl "http://127.0.0.1:5080/jannatulbushramaisha713_gmail_com?x=2.5&y=5"   # NaN
    ```text
    !task3 jannatulbushramaisha713@gmail.com https://YOUR_DEPLOYED_URL/jannatulbushramaisha713_gmail_com?x={}&y={}
    ```
+
+---
+
+## Task 4 — Generalized Rock-Paper-Scissors with HMAC-SHA256 (C# / ASP.NET Core)
+
+- **Web Project:** `Task4Rps/`
+  - `Program.cs`: Minimal API endpoints (`/api/game/round/start`, `/api/game/round/play`, `/api/game/verify`, `/api/settings`, `/api/settings/random-name`, `/health`) + ASP.NET Core Session middleware.
+  - `Services/GameRulesService.cs`: Dynamic circular rule (`(N - 1) / 2`), move validation (odd count >= 3, non-empty, case-insensitive uniqueness), curated random move name generator.
+  - `Services/HmacCommitmentService.cs`: `RandomNumberGenerator` 256-bit secret key, `HMACSHA256`, canonical message, `CryptographicOperations.FixedTimeEquals`.
+  - `Services/GameSessionService.cs`: Per-browser-session round & settings state, single-resolution enforcement.
+  - `wwwroot/`: Bootstrap 5 responsive UI (`index.html`, `css/site.css`, `js/app.js`) with drag-and-drop Settings modal.
+  - `Dockerfile`: Production container build for free cloud deployment (e.g. Render).
+- **Test Project:** `Task4Rps.Tests/` (`GameTests.cs`, `TestSession.cs`)
+
+### Run locally
+```bash
+PORT=5084 ~/.dotnet/dotnet run --project Task4Rps
+```
+Then open `http://127.0.0.1:5084` in your browser.
+
+### Build & run automated tests
+```bash
+~/.dotnet/dotnet build Task4Rps
+~/.dotnet/dotnet run --project Task4Rps.Tests
+```
+
+### Deploy to Render (Free)
+1. Push your updated repository (`git add . && git commit -m "Add Task 4 RPS" && git push`).
+2. In Render: **New +** → **Web Service** → select your GitHub repo.
+3. Set **Language / Runtime** to **Docker**, **Root Directory** to `Task4Rps`, **Instance Type** to **Free**, and leave Start Command / Environment Variables blank.
+4. Click **Deploy Web Service** and test the live URL in your browser.
+
