@@ -271,15 +271,17 @@ header .btn-outline-olive:hover {
 }
 
 .outcome-win {
-  background: rgba(79, 93, 47, 0.15);
-  color: var(--olive-dark);
-  border: 1px solid var(--olive-main);
+  background: #198754;
+  color: #ffffff;
+  border: 1px solid #146c43;
+  box-shadow: 0 6px 18px rgba(25, 135, 84, 0.3);
 }
 
 .outcome-lose {
-  background: rgba(217, 107, 39, 0.15);
-  color: #b54708;
-  border: 1px solid var(--orange-accent);
+  background: #dc3545;
+  color: #ffffff;
+  border: 1px solid #b02a37;
+  box-shadow: 0 6px 18px rgba(220, 53, 69, 0.3);
 }
 
 .outcome-draw {
