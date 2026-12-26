@@ -13,9 +13,9 @@
 
 body {
   background:
-    radial-gradient(circle at 15% 0%, rgba(79, 93, 47, 0.1), transparent 45%),
-    radial-gradient(circle at 88% 8%, rgba(217, 107, 39, 0.1), transparent 40%),
-    var(--bg-cream);
+    radial-gradient(circle at 15% 0%, rgba(253, 252, 248, 0.08), transparent 45%),
+    radial-gradient(circle at 88% 8%, rgba(217, 107, 39, 0.14), transparent 40%),
+    #4F7942;
   min-height: 100vh;
   color: var(--olive-dark);
 }
@@ -28,8 +28,27 @@ body {
   color: var(--olive-dark);
 }
 
+header .title-olive {
+  color: #fdfcf8;
+}
+
 .text-muted-olive {
   color: var(--olive-muted);
+}
+
+header .text-muted-olive {
+  color: rgba(253, 252, 248, 0.85);
+}
+
+header .btn-outline-olive {
+  color: #fdfcf8;
+  border-color: rgba(253, 252, 248, 0.75);
+}
+
+header .btn-outline-olive:hover {
+  background-color: #fdfcf8;
+  border-color: #fdfcf8;
+  color: #34401d;
 }
 
 .text-orange {
