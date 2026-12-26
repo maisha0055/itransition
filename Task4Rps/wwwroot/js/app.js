@@ -32,6 +32,13 @@
   const addMoveBtn = document.getElementById("addMoveBtn");
   const saveSettingsBtn = document.getElementById("saveSettingsBtn");
 
+  const MOVE_IMAGES = {
+    rock: "/picture/rock.png",
+    paper: "/picture/paper.png",
+    scissors: "/picture/scissor.png",
+    scissor: "/picture/scissor.png"
+  };
+
   const MOVE_ICONS = {
     rock: "🪨",
     paper: "📄",
@@ -69,9 +76,15 @@
   let draftMoves = [];
   let draggedIndex = null;
 
-  function getMoveIcon(name) {
+  function getMoveVisualHtml(name, isStage = false) {
     const key = (name || "").trim().toLowerCase();
-    return MOVE_ICONS[key] || "⚔️";
+    const imgSrc = MOVE_IMAGES[key];
+    if (imgSrc) {
+      const cls = isStage ? "fighter-img" : "move-img";
+      return `<img src="${imgSrc}" alt="${escapeHtml(name)}" class="${cls}" />`;
+    }
+    const emoji = MOVE_ICONS[key] || "⚔️";
+    return isStage ? emoji : `<div class="move-emoji">${emoji}</div>`;
   }
 
   function showError(message) {
@@ -107,7 +120,7 @@
         btn.classList.add("selected-move");
       }
       btn.disabled = disabled;
-      btn.innerHTML = `<div class="move-emoji">${getMoveIcon(move)}</div><div class="fs-6">${escapeHtml(move)}</div>`;
+      btn.innerHTML = `${getMoveVisualHtml(move, false)}<div class="fs-6">${escapeHtml(move)}</div>`;
       btn.addEventListener("click", () => playMove(idx));
 
       col.appendChild(btn);
@@ -118,8 +131,8 @@
   function resetBattleStage() {
     playerStageCard.className = "fighter-card";
     computerStageCard.className = "fighter-card";
-    playerStageIcon.textContent = "🤔";
-    computerStageIcon.textContent = "🔒";
+    playerStageIcon.innerHTML = '<img src="/picture/pickmove.png" alt="Pick a move" class="fighter-img" />';
+    computerStageIcon.innerHTML = '<img src="/picture/locked.png" alt="Locked" class="fighter-img" />';
     playerMoveResult.textContent = "Pick a move";
     computerMoveResult.textContent = "Locked";
     outcomeWrap.classList.add("d-none");
@@ -184,8 +197,8 @@
       commitmentStatusBadge.innerHTML = '<i class="bi bi-unlock-fill me-1"></i>Computer move revealed';
       commitmentStatusBadge.className = "status-pill status-revealed";
 
-      playerStageIcon.textContent = getMoveIcon(data.playerMove);
-      computerStageIcon.textContent = getMoveIcon(data.computerMove);
+      playerStageIcon.innerHTML = getMoveVisualHtml(data.playerMove, true);
+      computerStageIcon.innerHTML = getMoveVisualHtml(data.computerMove, true);
       playerMoveResult.textContent = data.playerMove;
       computerMoveResult.textContent = data.computerMove;
 
