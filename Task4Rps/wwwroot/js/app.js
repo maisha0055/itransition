@@ -368,7 +368,7 @@
 
       const input = document.createElement("input");
       input.type = "text";
-      input.className = "form-control form-control-sm bg-dark text-light border-secondary-subtle";
+      input.className = "form-control form-control-sm bg-white text-dark border-secondary-subtle";
       input.value = move;
       input.setAttribute("aria-label", `Move ${idx + 1} name`);
       input.addEventListener("input", (e) => {
