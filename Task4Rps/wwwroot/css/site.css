@@ -28,6 +28,12 @@ body {
   color: var(--olive-dark);
 }
 
+.brand-title {
+  font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+}
+
 header .title-olive {
   color: #fdfcf8;
 }
@@ -219,19 +225,20 @@ header .btn-outline-olive:hover {
 
 .move-card-btn {
   width: 100%;
-  background: linear-gradient(160deg, #ffffff, var(--surface-sage));
-  border: 1px solid var(--olive-border);
+  background: #8FBC8B;
+  border: 1px solid #75a371;
   border-radius: 1rem;
   padding: 1.15rem 0.75rem;
-  color: var(--olive-dark);
-  font-weight: 600;
-  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  color: #1f2a10;
+  font-weight: 700;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .move-card-btn:hover:not(:disabled) {
   transform: translateY(-4px);
+  background: #9bc797;
   border-color: var(--orange-accent);
-  box-shadow: 0 12px 24px rgba(217, 107, 39, 0.18);
+  box-shadow: 0 12px 24px rgba(217, 107, 39, 0.22);
 }
 
 .move-card-btn:active:not(:disabled) {
