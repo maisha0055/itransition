@@ -3,125 +3,125 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>RPS Arena — Provably Fair Rock-Paper-Scissors</title>
+  <title>RPS Arena — Rock Paper Scissors</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link href="/css/site.css" rel="stylesheet" />
 </head>
 <body>
   <div class="container py-4 py-md-5 game-container">
-    <!-- Header -->
+    <!-- Top Bar -->
     <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-      <div>
-        <h1 class="h2 fw-bold mb-1 text-gradient">
-          <i class="bi bi-shield-lock-fill me-2"></i>RPS Arena
-        </h1>
-        <p class="text-secondary mb-0 small">
-          Provably fair generalized Rock-Paper-Scissors with HMAC-SHA256 commitments
-        </p>
+      <div class="d-flex align-items-center gap-3">
+        <div class="brand-badge">
+          <i class="bi bi-controller"></i>
+        </div>
+        <div>
+          <h1 class="h3 fw-bold mb-0 text-white">RPS Arena</h1>
+          <p class="text-secondary mb-0 small" id="rulesSummary">
+            Rock beats Scissors • Paper beats Rock • Scissors beats Paper
+          </p>
+        </div>
       </div>
-      <button id="openSettingsBtn" type="button" class="btn btn-outline-light px-3">
-        <i class="bi bi-sliders me-1"></i> Settings
-      </button>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge rounded-pill text-bg-dark border border-secondary-subtle px-3 py-2" id="moveCountBadge">
+          3 Moves
+        </span>
+        <button id="openSettingsBtn" type="button" class="btn btn-outline-light rounded-pill px-3">
+          <i class="bi bi-sliders me-1"></i> Settings
+        </button>
+      </div>
     </header>
 
-    <!-- Game Explanation & Circular Rule Banner -->
-    <section class="card game-card mb-4">
-      <div class="card-body py-3">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <div>
-            <span class="badge text-bg-primary me-2" id="moveCountBadge">3 Moves</span>
-            <span class="small text-light-emphasis" id="rulesSummary">
-              Each move beats the previous 1 move in circular order: Rock → Paper → Scissors.
-            </span>
-          </div>
-          <span class="badge rounded-pill text-bg-success-subtle text-success-emphasis border border-success-subtle" id="commitmentStatusBadge">
-            <i class="bi bi-lock-fill me-1"></i>Computer move locked in
-          </span>
-        </div>
+    <!-- Main Battle Arena -->
+    <main class="arena-card p-3 p-md-4 mb-4">
+      <!-- Status Bar -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <span class="status-pill status-locked" id="commitmentStatusBadge">
+          <i class="bi bi-lock-fill me-1"></i> Computer has locked in its move
+        </span>
+        <span class="small text-secondary font-monospace" id="roundIdDisplay">Round —</span>
       </div>
-    </section>
 
-    <!-- Pre-move HMAC Commitment -->
-    <section class="card game-card mb-4">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h2 class="h6 text-uppercase text-secondary fw-semibold mb-0">
-            <i class="bi bi-fingerprint me-1"></i> HMAC-SHA256 Commitment (Published Before Your Move)
-          </h2>
-          <span class="small text-secondary font-monospace" id="roundIdDisplay">Round: —</span>
-        </div>
-        <div class="crypto-box font-monospace small" id="commitmentDisplay">
-          Starting round...
-        </div>
-        <p class="small text-secondary mt-2 mb-0">
-          The computer has already chosen its move and sealed it with a 256-bit secret key.
-          It cannot change its move after you choose.
-        </p>
-      </div>
-    </section>
-
-    <!-- Move Selection -->
-    <section class="mb-4">
-      <h2 class="h6 text-uppercase text-secondary fw-semibold mb-3">Choose Your Move</h2>
-      <div id="movesGrid" class="row g-3"></div>
-    </section>
-
-    <!-- Error Alert -->
-    <div id="gameErrorAlert" class="alert alert-danger d-none" role="alert"></div>
-
-    <!-- Round Result & HMAC Verification -->
-    <section id="resultSection" class="card game-card d-none">
-      <div class="card-body">
-        <div class="text-center mb-4">
-          <div id="outcomeBadge" class="outcome-banner mb-3">WIN</div>
-          <div class="row g-3 justify-content-center align-items-center">
-            <div class="col-5 col-md-4">
-              <div class="picked-card">
-                <div class="small text-secondary text-uppercase">Your Move</div>
-                <div class="fs-5 fw-bold mt-1" id="playerMoveResult">—</div>
-              </div>
-            </div>
-            <div class="col-2 col-md-1 text-secondary fw-bold">VS</div>
-            <div class="col-5 col-md-4">
-              <div class="picked-card">
-                <div class="small text-secondary text-uppercase">Computer Move</div>
-                <div class="fs-5 fw-bold mt-1" id="computerMoveResult">—</div>
-              </div>
-            </div>
+      <!-- Battle Stage: Player vs Computer -->
+      <div class="row g-3 align-items-center justify-content-center text-center mb-4">
+        <div class="col-5 col-md-4">
+          <div class="fighter-card" id="playerStageCard">
+            <div class="fighter-label">YOU</div>
+            <div class="fighter-icon" id="playerStageIcon">🤔</div>
+            <div class="fighter-move" id="playerMoveResult">Pick a move</div>
           </div>
         </div>
 
-        <hr class="border-secondary-subtle my-4" />
-
-        <!-- Revealed Proof & Verification -->
-        <h3 class="h6 text-uppercase text-secondary fw-semibold mb-2">
-          <i class="bi bi-check2-circle me-1"></i> Cryptographic Fairness Proof
-        </h3>
-        <p class="small text-secondary mb-3">
-          To verify the computer did not change its move, click <strong>Verify HMAC</strong>.
-          The server recomputes <code>HMAC-SHA256(secretKey, canonicalMessage)</code> using the revealed values below
-          and checks it against the original commitment using constant-time comparison.
-        </p>
-
-        <div class="mb-2">
-          <label class="form-label small text-secondary mb-1">Revealed Secret Key (Hex)</label>
-          <div class="crypto-box font-monospace small" id="secretKeyDisplay">—</div>
+        <div class="col-2 col-md-2">
+          <div class="vs-circle" id="vsBadge">VS</div>
         </div>
 
-        <div class="mb-3">
-          <label class="form-label small text-secondary mb-1">Revealed Canonical Message</label>
-          <div class="crypto-box font-monospace small" id="canonicalMessageDisplay">—</div>
+        <div class="col-5 col-md-4">
+          <div class="fighter-card" id="computerStageCard">
+            <div class="fighter-label">COMPUTER</div>
+            <div class="fighter-icon" id="computerStageIcon">🔒</div>
+            <div class="fighter-move" id="computerMoveResult">Locked</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Outcome Banner (Shown after move) -->
+      <div id="outcomeWrap" class="text-center mb-4 d-none">
+        <div id="outcomeBadge" class="outcome-banner mb-3">YOU WIN!</div>
+        <div>
+          <button id="playAgainBtn" type="button" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm">
+            <i class="bi bi-arrow-repeat me-1"></i> Play Another Round
+          </button>
+        </div>
+      </div>
+
+      <!-- Move Selection Grid -->
+      <div id="movePromptSection">
+        <div class="text-center text-secondary small text-uppercase fw-semibold letter-wide mb-3">
+          Choose Your Move
+        </div>
+        <div id="movesGrid" class="row g-3 justify-content-center"></div>
+      </div>
+
+      <div id="gameErrorAlert" class="alert alert-danger mt-3 d-none" role="alert"></div>
+    </main>
+
+    <!-- Compact Fairness & HMAC Verification Panel (Mandatory Assignment Requirement) -->
+    <section class="fairness-card p-3 p-md-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="h6 fw-semibold text-light mb-0">
+          <i class="bi bi-shield-check text-info me-2"></i>Provable Fairness (HMAC-SHA256)
+        </h2>
+        <span class="small text-secondary">Commitment published before your move</span>
+      </div>
+
+      <div class="mb-2">
+        <div class="small text-secondary mb-1">HMAC Commitment</div>
+        <div class="crypto-box font-monospace small" id="commitmentDisplay">Starting round...</div>
+      </div>
+
+      <!-- Revealed Proof (Shown after round resolves) -->
+      <div id="resultSection" class="d-none mt-3 pt-3 border-top border-secondary-subtle">
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-md-6">
+            <div class="small text-secondary mb-1">Revealed Secret Key (Hex)</div>
+            <div class="crypto-box font-monospace small" id="secretKeyDisplay">—</div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="small text-secondary mb-1">Revealed Canonical Message</div>
+            <div class="crypto-box font-monospace small" id="canonicalMessageDisplay">—</div>
+          </div>
         </div>
 
         <div id="verifyResultAlert" class="alert d-none mb-3" role="alert"></div>
 
-        <div class="d-flex flex-wrap gap-2 justify-content-between">
-          <button id="verifyBtn" type="button" class="btn btn-outline-info">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <span class="small text-secondary">
+            Verify recalculates <code>HMAC-SHA256(secretKey, canonicalMessage)</code> to prove the computer didn't switch moves.
+          </span>
+          <button id="verifyBtn" type="button" class="btn btn-sm btn-outline-info rounded-pill px-3">
             <i class="bi bi-shield-check me-1"></i> Verify HMAC
-          </button>
-          <button id="playAgainBtn" type="button" class="btn btn-primary px-4">
-            <i class="bi bi-arrow-repeat me-1"></i> Play Another Round
           </button>
         </div>
       </div>
@@ -134,7 +134,7 @@
       <div class="modal-content bg-dark border-secondary-subtle">
         <div class="modal-header border-secondary-subtle">
           <h2 class="modal-title h5 fw-bold" id="settingsModalLabel">
-            <i class="bi bi-sliders me-2"></i>Game Settings — Configure Moves
+            <i class="bi bi-sliders me-2"></i>Customize Game Moves
           </h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
@@ -142,14 +142,14 @@
           <p class="small text-secondary mb-3">
             Drag and drop moves to reorder them (or use the arrow buttons).
             Each move beats the previous <strong>(N − 1) / 2</strong> moves in circular order.
-            The total number of moves must be an <strong>odd number ≥ 3</strong>.
+            Total moves must be an <strong>odd number ≥ 3</strong>.
           </p>
 
           <div id="settingsValidationAlert" class="alert alert-warning d-none py-2 small" role="alert"></div>
 
           <div class="d-flex justify-content-between align-items-center mb-2">
             <span class="small fw-semibold text-secondary" id="settingsCountLabel">3 moves (Valid)</span>
-            <button id="addMoveBtn" type="button" class="btn btn-sm btn-outline-success">
+            <button id="addMoveBtn" type="button" class="btn btn-sm btn-outline-success rounded-pill px-3">
               <i class="bi bi-plus-lg me-1"></i> Add Move
             </button>
           </div>
@@ -157,10 +157,10 @@
           <ul id="settingsMovesList" class="list-group gap-2 mb-3"></ul>
         </div>
         <div class="modal-footer border-secondary-subtle justify-content-between">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">
             <i class="bi bi-arrow-left me-1"></i> Return to Game
           </button>
-          <button id="saveSettingsBtn" type="button" class="btn btn-primary">
+          <button id="saveSettingsBtn" type="button" class="btn btn-primary rounded-pill px-4">
             <i class="bi bi-check-lg me-1"></i> Save Configuration
           </button>
         </div>

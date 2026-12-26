@@ -7,10 +7,16 @@
   const commitmentStatusBadge = document.getElementById("commitmentStatusBadge");
   const gameErrorAlert = document.getElementById("gameErrorAlert");
 
-  const resultSection = document.getElementById("resultSection");
-  const outcomeBadge = document.getElementById("outcomeBadge");
+  const playerStageCard = document.getElementById("playerStageCard");
+  const computerStageCard = document.getElementById("computerStageCard");
+  const playerStageIcon = document.getElementById("playerStageIcon");
+  const computerStageIcon = document.getElementById("computerStageIcon");
   const playerMoveResult = document.getElementById("playerMoveResult");
   const computerMoveResult = document.getElementById("computerMoveResult");
+
+  const outcomeWrap = document.getElementById("outcomeWrap");
+  const outcomeBadge = document.getElementById("outcomeBadge");
+  const resultSection = document.getElementById("resultSection");
   const secretKeyDisplay = document.getElementById("secretKeyDisplay");
   const canonicalMessageDisplay = document.getElementById("canonicalMessageDisplay");
   const verifyResultAlert = document.getElementById("verifyResultAlert");
@@ -26,10 +32,47 @@
   const addMoveBtn = document.getElementById("addMoveBtn");
   const saveSettingsBtn = document.getElementById("saveSettingsBtn");
 
+  const MOVE_ICONS = {
+    rock: "🪨",
+    paper: "📄",
+    scissors: "✂️",
+    lizard: "🦎",
+    spock: "🖖",
+    fire: "🔥",
+    ice: "🧊",
+    dragon: "🐉",
+    phoenix: "🦅",
+    thunder: "⚡",
+    lightning: "🌩️",
+    wizard: "🧙",
+    shadow: "🌑",
+    titan: "🗿",
+    storm: "🌪️",
+    osiris: "👁️",
+    borg: "🤖",
+    viper: "🐍",
+    nova: "✨",
+    zephyr: "💨",
+    obsidian: "💎",
+    falcon: "🦅",
+    tempest: "🌊",
+    aegis: "🛡️",
+    specter: "👻",
+    vortex: "🌀",
+    ember: "🔥",
+    cyclone: "🌀",
+    griffin: "🦁"
+  };
+
   let currentRound = null;
   let lastResolvedRound = null;
   let draftMoves = [];
   let draggedIndex = null;
+
+  function getMoveIcon(name) {
+    const key = (name || "").trim().toLowerCase();
+    return MOVE_ICONS[key] || "⚔️";
+  }
 
   function showError(message) {
     gameErrorAlert.textContent = message;
@@ -46,12 +89,12 @@
     const beatsCount = (n - 1) / 2;
     moveCountBadge.textContent = `${n} Moves`;
     rulesSummary.textContent =
-      `Each move beats the previous ${beatsCount} move${beatsCount === 1 ? "" : "s"} in circular order: ${moves.join(" → ")}.`;
+      `Each move beats the previous ${beatsCount} move${beatsCount === 1 ? "" : "s"} in circular order: ${moves.join(" → ")}`;
   }
 
   function renderMoveCards(moves, disabled = false, selectedIndex = null) {
     movesGrid.innerHTML = "";
-    const colClass = moves.length <= 3 ? "col-12 col-sm-4" : moves.length <= 5 ? "col-6 col-md-4" : "col-6 col-sm-4 col-md-3";
+    const colClass = moves.length <= 3 ? "col-4" : moves.length <= 5 ? "col-6 col-sm-4 col-md" : "col-6 col-sm-4 col-md-3";
 
     moves.forEach((move, idx) => {
       const col = document.createElement("div");
@@ -64,7 +107,7 @@
         btn.classList.add("selected-move");
       }
       btn.disabled = disabled;
-      btn.innerHTML = `<div class="small text-secondary mb-1">#${idx + 1}</div><div class="fs-5">${escapeHtml(move)}</div>`;
+      btn.innerHTML = `<div class="move-emoji">${getMoveIcon(move)}</div><div class="fs-6">${escapeHtml(move)}</div>`;
       btn.addEventListener("click", () => playMove(idx));
 
       col.appendChild(btn);
@@ -72,15 +115,25 @@
     });
   }
 
-  async function startNewRound() {
-    clearError();
+  function resetBattleStage() {
+    playerStageCard.className = "fighter-card";
+    computerStageCard.className = "fighter-card";
+    playerStageIcon.textContent = "🤔";
+    computerStageIcon.textContent = "🔒";
+    playerMoveResult.textContent = "Pick a move";
+    computerMoveResult.textContent = "Locked";
+    outcomeWrap.classList.add("d-none");
     resultSection.classList.add("d-none");
     verifyResultAlert.classList.add("d-none");
+  }
+
+  async function startNewRound() {
+    clearError();
+    resetBattleStage();
     lastResolvedRound = null;
 
-    commitmentStatusBadge.innerHTML = '<i class="bi bi-lock-fill me-1"></i>Computer move locked in';
-    commitmentStatusBadge.className =
-      "badge rounded-pill text-bg-success-subtle text-success-emphasis border border-success-subtle";
+    commitmentStatusBadge.innerHTML = '<i class="bi bi-lock-fill me-1"></i>Computer has locked in its move';
+    commitmentStatusBadge.className = "status-pill status-locked";
 
     try {
       const res = await fetch("/api/game/round/start", {
@@ -94,7 +147,7 @@
       }
 
       currentRound = data;
-      roundIdDisplay.textContent = `Round: ${data.roundId.slice(0, 12)}...`;
+      roundIdDisplay.textContent = `Round ${data.roundId.slice(0, 8)}`;
       commitmentDisplay.textContent = data.commitment;
       updateRulesHeader(data.moves);
       renderMoveCards(data.moves, false, null);
@@ -129,27 +182,36 @@
       currentRound = null;
 
       commitmentStatusBadge.innerHTML = '<i class="bi bi-unlock-fill me-1"></i>Computer move revealed';
-      commitmentStatusBadge.className =
-        "badge rounded-pill text-bg-info-subtle text-info-emphasis border border-info-subtle";
+      commitmentStatusBadge.className = "status-pill status-revealed";
 
+      playerStageIcon.textContent = getMoveIcon(data.playerMove);
+      computerStageIcon.textContent = getMoveIcon(data.computerMove);
       playerMoveResult.textContent = data.playerMove;
       computerMoveResult.textContent = data.computerMove;
+
       secretKeyDisplay.textContent = data.secretKey;
       canonicalMessageDisplay.textContent = data.canonicalMessage;
 
       outcomeBadge.className = "outcome-banner mb-3";
+      playerStageCard.className = "fighter-card";
+      computerStageCard.className = "fighter-card";
+
       if (data.outcome === "Win") {
         outcomeBadge.textContent = "YOU WIN!";
         outcomeBadge.classList.add("outcome-win");
+        playerStageCard.classList.add("winner-glow");
+        computerStageCard.classList.add("loser-dim");
       } else if (data.outcome === "Lose") {
         outcomeBadge.textContent = "YOU LOSE";
         outcomeBadge.classList.add("outcome-lose");
+        computerStageCard.classList.add("winner-glow");
+        playerStageCard.classList.add("loser-dim");
       } else {
         outcomeBadge.textContent = "DRAW";
         outcomeBadge.classList.add("outcome-draw");
       }
 
-      verifyResultAlert.classList.add("d-none");
+      outcomeWrap.classList.remove("d-none");
       resultSection.classList.remove("d-none");
     } catch {
       showError("Network error while submitting your move.");
